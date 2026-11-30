@@ -2,16 +2,16 @@ msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-08-15 14:21+0000\n"
-"PO-Revision-Date: 2020-10-01 18:14+0000\n"
-"Last-Translator: anonymous <noreply@weblate.org>\n"
-"Language-Team: Armenian <https://l10n.elementary.io/projects/switchboard/"
-"switchboard-plug-networking/hy/>\n"
+"PO-Revision-Date: 2026-12-01 19:05+0000\n"
+"Last-Translator: Davit Yedigaryan <davit.yedigaryan.1993@gmail.com>\n"
+"Language-Team: Armenian <https://l10n.elementaryos.org/projects/settings/"
+"network/hy/>\n"
 "Language: hy\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 3.9.1\n"
+"X-Generator: Weblate 2026.5\n"
 
 #: src/Utils.vala:21
 msgid "Unknown"
@@ -19,249 +19,251 @@ msgstr "Անհայտ"
 
 #: src/Utils.vala:93
 msgid "Connected"
-msgstr ""
+msgstr "Միացված է"
 
 #: src/Utils.vala:95
 msgid "Disconnected"
-msgstr ""
+msgstr "Անջատված"
 
 #: src/Utils.vala:97
 msgid "Unmanaged"
-msgstr ""
+msgstr "Չկառավարվող"
 
 #: src/Utils.vala:99
 msgid "In preparation"
-msgstr ""
+msgstr "Նախապատրաստվում է"
 
 #: src/Utils.vala:101
 msgid "Connecting…"
-msgstr ""
+msgstr "Միանում է…"
 
 #: src/Utils.vala:103
 msgid "Requires more information"
-msgstr ""
+msgstr "Լրացուցիչ տեղեկություններ են պահանջվում"
 
 #: src/Utils.vala:105
 msgid "Requesting addresses…"
-msgstr ""
+msgstr "Հարցվում են հասցեներ…"
 
 #: src/Utils.vala:107
 msgid "Checking connection…"
-msgstr ""
+msgstr "Միացումն ստուգվում է…"
 
 #: src/Utils.vala:109
 msgid "Waiting for connection…"
-msgstr ""
+msgstr "Սպասվում է միացում…"
 
 #: src/Utils.vala:111
 msgid "Disconnecting…"
-msgstr ""
+msgstr "Անջատվում է…"
 
 #: src/Utils.vala:113
 msgid "Failed to connect"
-msgstr ""
+msgstr "Չհաջողվեց միանալ"
 
 #: src/Utils.vala:115
 msgid "Cable unplugged"
-msgstr ""
+msgstr "Մալուխն անջատված է"
 
 #: src/Utils.vala:125 src/Plug.vala:70
 msgid "Ethernet"
-msgstr ""
+msgstr "Ethernet"
 
 #: src/Utils.vala:127 src/Plug.vala:73
 msgid "Wi-Fi"
-msgstr ""
+msgstr "Wi-Fi"
 
 #: src/Utils.vala:129 src/Utils.vala:131
 msgid "Not used"
-msgstr ""
+msgstr "Չի օգտագործվում"
 
 #: src/Utils.vala:133
 msgid "Bluetooth"
-msgstr ""
+msgstr "Bluetooth"
 
 #: src/Utils.vala:135
 msgid "OLPC XO"
-msgstr ""
+msgstr "OLPC XO"
 
 #: src/Utils.vala:137
 msgid "WiMAX Broadband"
-msgstr ""
+msgstr "WiMAX լայնաշերտ կապ"
 
 #: src/Utils.vala:139 src/Views/ModemPage.vala:69
 msgid "Modem"
-msgstr ""
+msgstr "Մոդեմ"
 
 #: src/Utils.vala:141
 msgid "InfiniBand device"
-msgstr ""
+msgstr "InfiniBand սարք"
 
 #: src/Utils.vala:143
 msgid "Bond master"
-msgstr ""
+msgstr "Bond գլխավոր ինտերֆեյս"
 
 #: src/Utils.vala:145
 msgid "VLAN Interface"
-msgstr ""
+msgstr "VLAN ինտերֆեյս"
 
 #: src/Utils.vala:147
 msgid "ADSL Modem"
-msgstr ""
+msgstr "ADSL մոդեմ"
 
 #: src/Utils.vala:149
 msgid "Bridge master"
-msgstr ""
+msgstr "Bridge գլխավոր ինտերֆեյս"
 
 #: src/Plug.vala:37
 msgid "Network"
-msgstr ""
+msgstr "Ցանց"
 
 #: src/Plug.vala:38
 msgid "Manage network devices and connectivity"
-msgstr ""
+msgstr "Կառավարել ցանցային սարքերն և կապը"
 
 #: src/Plug.vala:71
 msgid "LAN"
-msgstr ""
+msgstr "LAN"
 
 #: src/Plug.vala:72 src/Views/WifiPage.vala:154
 msgid "Wireless"
-msgstr ""
+msgstr "Անլար ցանց"
 
 #: src/Plug.vala:74
 msgid "WLAN"
-msgstr ""
+msgstr "WLAN"
 
 #: src/Plug.vala:75 src/Views/ProxyPage.vala:29
 msgid "Proxy"
-msgstr ""
+msgstr "Պրոքսի"
 
 #: src/Plug.vala:76 src/MainView.vala:65
 msgid "Airplane Mode"
-msgstr ""
+msgstr "Ինքնաթիռի ռեժիմ"
 
 #: src/Plug.vala:77 src/Widgets/InfoBox.vala:51
 msgid "IP Address"
-msgstr ""
+msgstr "IP հասցե"
 
 #: src/Plug.vala:78 src/Views/HotspotPage.vala:130
 msgid "Hotspot"
-msgstr ""
+msgstr "Թեժ կետ"
 
 #: src/Plug.vala:79 src/Views/VPNPage.vala:30
 msgid "VPN"
-msgstr ""
+msgstr "VPN"
 
 #: src/MainView.vala:36
 msgid "Virtual"
-msgstr ""
+msgstr "Վիրտուալ"
 
 #: src/MainView.vala:37
 msgid "Devices"
-msgstr ""
+msgstr "Սարքեր"
 
 #: src/Views/EthernetPage.vala:36
 msgid "This Wired Network is Unavailable"
-msgstr ""
+msgstr "Այս լարային ցանցն անհասանելի է"
 
 #: src/Views/EthernetPage.vala:37
 msgid "A network cable is not plugged in or may be broken"
-msgstr ""
+msgstr "Ցանցային մալուխը միացված չէ կամ կարող է վնասված լինել"
 
 #: src/Views/EthernetPage.vala:52 src/Views/ModemPage.vala:46
 msgid "Advanced Settings…"
-msgstr ""
+msgstr "Լրացուցիչ կարգավորումներ…"
 
 #: src/Views/EthernetPage.vala:68
 #, c-format
 msgid "Virtual network: %s"
-msgstr ""
+msgstr "Վիրտուալ ցանց՝ %s"
 
 #: src/Views/EthernetPage.vala:71
 msgid "Wired"
-msgstr ""
+msgstr "Լարային"
 
 #: src/Views/HotspotPage.vala:38
 msgid ""
 "Enabling Hotspot will disconnect from any connected wireless networks. You "
 "will not be able to connect to a wireless network while Hotspot is active."
 msgstr ""
+"Թեժ կետը միացնելիս կանջատվեն բոլոր միացված անլար ցանցերը։ Քանի դեռ թեժ կետն "
+"ակտիվ է, չեք կարողանա միանալ անլար ցանցի։"
 
 #: src/Views/HotspotPage.vala:54
 msgid "Show Password"
-msgstr ""
+msgstr "Ցուցադրել գաղտնաբառը"
 
 #: src/Views/HotspotPage.vala:57
 msgid "Network Name:"
-msgstr ""
+msgstr "Ցանցի անուն՝"
 
 #: src/Views/HotspotPage.vala:61
 msgid "Password:"
-msgstr ""
+msgstr "Գաղտնաբառ՝"
 
 #: src/Views/HotspotPage.vala:73
 msgid "New…"
-msgstr ""
+msgstr "Նոր…"
 
 #: src/Views/HotspotPage.vala:91
 msgid "Connection:"
-msgstr ""
+msgstr "Միացում՝"
 
 #: src/Views/HotspotPage.vala:109
 msgid "Hotspot Settings…"
-msgstr ""
+msgstr "Թեժ կետի կարգավորումներ…"
 
 #: src/Views/HotspotPage.vala:132
 #, c-format
 msgid "Hotspot %s"
-msgstr ""
+msgstr "Թեժ կետ %s"
 
 #: src/Views/HotspotPage.vala:139
 msgid "Password needs to be at least 8 characters long"
-msgstr ""
+msgstr "Գաղտնաբառը պետք է ունենա առնվազն 8 նիշ"
 
 #: src/Views/HotspotPage.vala:141
 msgid "Password is at least 8 characters long"
-msgstr ""
+msgstr "Գաղտնաբառն ունի առնվազն 8 նիշ"
 
 #: src/Views/ModemPage.vala:43 src/Views/WifiPage.vala:81
 msgid "Edit Connections…"
-msgstr ""
+msgstr "Խմբագրել միացումները…"
 
 #: src/Views/ModemPage.vala:63
 #, c-format
 msgid "Modem: %s"
-msgstr ""
+msgstr "Մոդեմ՝ %s"
 
 #: src/Views/ModemPage.vala:65
 #, c-format
 msgid "Mobile Broadband: %s"
-msgstr ""
+msgstr "Բջջային լայնաշերտ կապ՝ %s"
 
 #: src/Views/ModemPage.vala:71
 msgid "Mobile Broadband"
-msgstr ""
+msgstr "Բջջային լայնաշերտ կապ"
 
 #: src/Views/ProxyPage.vala:43
 msgid "Configuration"
-msgstr ""
+msgstr "Կազմաձևում"
 
 #: src/Views/ProxyPage.vala:44
 msgid "Exceptions"
-msgstr ""
+msgstr "Բացառություններ"
 
 #: src/Views/ProxyPage.vala:85 src/Views/WifiPage.vala:406
 msgid "Disabled"
-msgstr ""
+msgstr "Անջատված"
 
 #: src/Views/ProxyPage.vala:90
 msgid "Enabled (manual mode)"
-msgstr ""
+msgstr "Միացված է (ձեռքով)"
 
 #: src/Views/ProxyPage.vala:95
 msgid "Enabled (auto mode)"
-msgstr ""
+msgstr "Միացված է (ավտոմատ)"
 
 #: src/Views/VPNPage.vala:31
 msgid ""
@@ -269,276 +271,284 @@ msgid ""
 "from your internet service provider. It can't protect passwords from "
 "attackers or prevent websites from identifying you."
 msgstr ""
+"Վիրտուալ մասնավոր ցանցը (VPN) կարող է թաքցնել ցանցային երթևեկությունը "
+"հանրային ցանցերում կամ Ձեր ինտերնետ մատակարարից։ Այն չի կարող պաշտպանել "
+"գաղտնաբառերը հարձակվողներից կամ խանգարել կայքերին նույնականացնել Ձեզ։"
 
 #: src/Views/VPNPage.vala:37
 msgid "VPN removed"
-msgstr ""
+msgstr "VPN-ը հեռացվել է"
 
 #: src/Views/VPNPage.vala:38
 msgid "Undo"
-msgstr ""
+msgstr "Հետարկել"
 
 #: src/Views/VPNPage.vala:40
 msgid "No VPN Connections"
-msgstr ""
+msgstr "VPN միացումներ չկան"
 
 #: src/Views/VPNPage.vala:41
 msgid "Add a new VPN connection to begin."
-msgstr ""
+msgstr "Սկսելու համար ավելացրեք նոր VPN միացում։"
 
 #: src/Views/VPNPage.vala:54
 msgid "Add Connection…"
-msgstr ""
+msgstr "Ավելացնել միացում…"
 
 #: src/Views/VPNPage.vala:304 src/Widgets/VPN/VPNInfoDialog.vala:80
 msgid "Failed to run Connection Editor"
-msgstr ""
+msgstr "Չհաջողվեց գործարկել միացումների խմբագրիչը"
 
 #: src/Views/VPNPage.vala:305 src/Widgets/VPN/VPNInfoDialog.vala:81
 msgid "The program \"nm-connection-editor\" may not be installed."
-msgstr ""
+msgstr "«nm-connection-editor» ծրագիրը կարող է տեղադրված չլինել։"
 
 #: src/Views/VPNPage.vala:326 src/Widgets/VPN/VPNMenuItem.vala:118
 msgid "Failed to remove VPN connection"
-msgstr ""
+msgstr "Չհաջողվեց հեռացնել VPN միացումը"
 
 #: src/Views/WifiPage.vala:53
 msgid "This device is in Hotspot Mode"
-msgstr ""
+msgstr "Այս սարքը թեժ կետի ռեժիմում է"
 
 #: src/Views/WifiPage.vala:54
 msgid "Turn off the Hotspot Mode to connect to other Access Points."
-msgstr ""
+msgstr "Անջատեք թեժ կետի ռեժիմը՝ մուտքի այլ կետերին միանալու համար։"
 
 #: src/Views/WifiPage.vala:84
 msgid "Connect to Hidden Network…"
-msgstr ""
+msgstr "Միանալ թաքնված ցանցի…"
 
 #: src/Views/WifiPage.vala:90
 msgid "No Access Points Available"
-msgstr ""
+msgstr "Հասանելի մուտքի կետեր չկան"
 
 #: src/Views/WifiPage.vala:91
 msgid "There are no wireless access points within range."
-msgstr ""
+msgstr "Հասանելիության տիրույթում անլար մուտքի կետեր չկան։"
 
 #: src/Views/WifiPage.vala:94
 msgid "Wireless Is Disabled"
-msgstr ""
+msgstr "Անլար ցանցն անջատված է"
 
 #: src/Views/WifiPage.vala:95
 msgid "Enable wireless to discover nearby wireless access points."
-msgstr ""
+msgstr "Միացրեք անլար ցանցը՝ մոտակա անլար մուտքի կետերը հայտնաբերելու համար։"
 
 #: src/Views/WifiPage.vala:105
 msgid "Scanning for Access Points…"
-msgstr ""
+msgstr "Որոնվում են մուտքի կետեր…"
 
 #: src/Views/WifiPage.vala:371
 msgid "Advanced…"
-msgstr ""
+msgstr "Լրացուցիչ…"
 
 #: src/Views/WifiPage.vala:372 src/Widgets/VPN/VPNInfoDialog.vala:53
 msgid "Close"
-msgstr ""
+msgstr "Փակել"
 
 #: src/Widgets/Page.vala:36
 msgid "Unknown Device"
-msgstr ""
+msgstr "Անհայտ սարք"
 
 #: src/Widgets/Page.vala:91
 #, c-format
 msgid "Unknown type: %s "
-msgstr ""
+msgstr "Անհայտ տեսակ՝ %s "
 
 #: src/Widgets/Page.vala:144
 msgid "Failed To Disconnect"
-msgstr ""
+msgstr "Չհաջողվեց անջատվել"
 
 #: src/Widgets/Page.vala:145
 msgid "Unable to disconnect from the currently connected network"
-msgstr ""
+msgstr "Հնարավոր չէ անջատվել ներկայումս միացված ցանցից"
 
 #: src/Widgets/InfoBox.vala:31
 msgid "Sent"
-msgstr ""
+msgstr "Ուղարկված"
 
 #: src/Widgets/InfoBox.vala:37
 msgid "Received"
-msgstr ""
+msgstr "Ստացված"
 
 #: src/Widgets/InfoBox.vala:58
 msgid "IPv6 Addresses"
-msgstr ""
+msgstr "IPv6 հասցեներ"
 
 #: src/Widgets/InfoBox.vala:62
 msgid "Subnet Mask"
-msgstr ""
+msgstr "Ենթացանցի դիմակ"
 
 #: src/Widgets/InfoBox.vala:69
 msgid "Router"
-msgstr ""
+msgstr "Երթուղիչ"
 
 #: src/Widgets/InfoBox.vala:76
 msgid "DNS"
-msgstr ""
+msgstr "DNS"
 
 #: src/Widgets/InfoBox.vala:87
 msgid "Reduce background data usage"
-msgstr ""
+msgstr "Նվազեցնել տվյալների ֆոնային օգտագործումը"
 
 #: src/Widgets/InfoBox.vala:90
 msgid ""
 "While connected to this network, background tasks like automatic updates "
 "will be paused."
 msgstr ""
+"Այս ցանցին միացած լինելիս ֆոնային առաջադրանքները, օրինակ՝ ավտոմատ "
+"թարմացումները, կդադարեցվեն։"
 
 #: src/Widgets/InfoBox.vala:103
 msgid "Automatically connect"
-msgstr ""
+msgstr "Ավտոմատ միանալ"
 
 #: src/Widgets/InfoBox.vala:229
 msgid "Failed To Configure Settings"
-msgstr ""
+msgstr "Չհաջողվեց կազմաձևել կարգավորումները"
 
 #: src/Widgets/InfoBox.vala:230
 msgid "Unable to save changes to the disk"
-msgstr ""
+msgstr "Հնարավոր չէ պահպանել փոփոխությունները սկավառակի վրա"
 
 #: src/Widgets/WifiMenuItem.vala:89
 msgid "Settings…"
-msgstr ""
+msgstr "Կարգավորումներ…"
 
 #: src/Widgets/WifiMenuItem.vala:155
 msgid "40/64-bit WEP encrypted"
-msgstr ""
+msgstr "40/64-բիթանոց WEP գաղտնագրում"
 
 #: src/Widgets/WifiMenuItem.vala:158
 msgid "104/128-bit WEP encrypted"
-msgstr ""
+msgstr "104/128-բիթանոց WEP գաղտնագրում"
 
 #: src/Widgets/WifiMenuItem.vala:161
 msgid "WPA3 encrypted"
-msgstr ""
+msgstr "WPA3 գաղտնագրում"
 
 #: src/Widgets/WifiMenuItem.vala:164
 msgid "WPA encrypted"
-msgstr ""
+msgstr "WPA գաղտնագրում"
 
 #: src/Widgets/WifiMenuItem.vala:167
 msgid "Passwordless encrypted"
-msgstr ""
+msgstr "Գաղտնագրված՝ առանց գաղտնաբառի"
 
 #: src/Widgets/WifiMenuItem.vala:170
 msgid "Encrypted"
-msgstr ""
+msgstr "Գաղտնագրված"
 
 #: src/Widgets/WifiMenuItem.vala:172
 msgid "Unsecured"
-msgstr ""
+msgstr "Անպաշտպան"
 
 #: src/Widgets/WifiMenuItem.vala:181 src/Widgets/VPN/VPNMenuItem.vala:81
 #: src/Widgets/VPN/VPNMenuItem.vala:141 src/Widgets/VPN/VPNMenuItem.vala:158
 #: src/Widgets/VPN/VPNMenuItem.vala:163
 msgid "Connect"
-msgstr ""
+msgstr "Միանալ"
 
 #: src/Widgets/WifiMenuItem.vala:186
 msgid "Could not be connected to"
-msgstr ""
+msgstr "Չհաջողվեց միանալ"
 
 #: src/Widgets/WifiMenuItem.vala:191
 msgid "Connecting"
-msgstr ""
+msgstr "Միանում է"
 
 #: src/Widgets/WifiMenuItem.vala:195 src/Widgets/VPN/VPNMenuItem.vala:152
 msgid "Disconnect"
-msgstr ""
+msgstr "Անջատվել"
 
 #: src/Widgets/VPN/VPNInfoDialog.vala:52
 msgid "Edit Connection…"
-msgstr ""
+msgstr "Խմբագրել միացումը…"
 
 #: src/Widgets/VPN/VPNMenuItem.vala:69
 msgid "Forget connection"
-msgstr ""
+msgstr "Մոռանալ միացումը"
 
 #: src/Widgets/VPN/VPNMenuItem.vala:75
 msgid "Connection info"
-msgstr ""
+msgstr "Միացման տվյալներ"
 
 #: src/Widgets/VPN/VPNMenuItem.vala:119
 msgid "Cannot remove an active VPN connection."
-msgstr ""
+msgstr "Հնարավոր չէ հեռացնել ակտիվ VPN միացումը։"
 
 #: src/Widgets/Proxy/ProxyExceptionsPage.vala:22
 msgid "Ignored hosts"
-msgstr ""
+msgstr "Անտեսվող հոսթեր"
 
 #: src/Widgets/Proxy/ProxyExceptionsPage.vala:28
 msgid "Exception to add (separate with commas to add multiple)"
 msgstr ""
+"Ավելացվող բացառություն (մի քանիսն ավելացնելու համար բաժանեք ստորակետերով)"
 
 #: src/Widgets/Proxy/ProxyExceptionsPage.vala:31
 msgid "Add Exception"
-msgstr ""
+msgstr "Ավելացնել բացառություն"
 
 #: src/Widgets/Proxy/ProxyExceptionsPage.vala:83
 msgid "Remove exception"
-msgstr ""
+msgstr "Հեռացնել բացառությունը"
 
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:12
 msgid "Automatic proxy configuration"
-msgstr ""
+msgstr "Պրոքսիի ավտոմատ կազմաձևում"
 
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:13
 msgid "Manual proxy configuration"
-msgstr ""
+msgstr "Պրոքսիի ձեռքով կազմաձևում"
 
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:18
 msgid "URL to configuration script"
-msgstr ""
+msgstr "Կազմաձևման սկրիպտի URL"
 
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:21
 msgid "Use this proxy server for all protocols"
-msgstr ""
+msgstr "Օգտագործել այս պրոքսի սերվերը բոլոր արձանագրությունների համար"
 
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:23
 msgid "HTTP Proxy"
-msgstr ""
+msgstr "HTTP պրոքսի"
 
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:24
 msgid "HTTPS Proxy"
-msgstr ""
+msgstr "HTTPS պրոքսի"
 
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:25
 msgid "FTP Proxy"
-msgstr ""
+msgstr "FTP պրոքսի"
 
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:26
 msgid "SOCKS Host"
-msgstr ""
+msgstr "SOCKS հոսթ"
 
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:33
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:138
 msgid "Reset Settings"
-msgstr ""
+msgstr "Վերակայել կարգավորումները"
 
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:129
 msgid "Are you sure you want to reset all Proxy settings?"
-msgstr ""
+msgstr "Իսկապե՞ս ուզում եք վերակայել պրոքսիի բոլոր կարգավորումները։"
 
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:130
 msgid "All host and port settings will be cleared and can not be restored."
 msgstr ""
+"Հոսթի և պորտի բոլոր կարգավորումները կջնջվեն, և հնարավոր չի լինի դրանք "
+"վերականգնել։"
 
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:183
 msgid "proxy.example.com"
-msgstr ""
+msgstr "proxy.example.com"
 
 #: src/Widgets/Proxy/ProxyConfigurationPage.vala:193
 msgid "Port:"
-msgstr ""
+msgstr "Պորտ՝"
 
 #~ msgid "Apply"
 #~ msgstr "Կիրառել"
