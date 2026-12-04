@@ -89,8 +89,28 @@ public class RFKillManager : Object {
     * from a key press does all hardware lock. We need one of these two things—
     * all devices to be locked somehow—to consider it Airplane Mode
     */
+    /*
+     * Whether there is any radio that Airplane Mode can act on. On machines
+     * without such radios (desktops, VMs) the switch is meaningless.
+     */
+    public bool airplane_mode_available {
+        get {
+            foreach (unowned var device in get_devices ()) {
+                if (device.device_type != BLUETOOTH) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     public bool airplane_mode {
         get {
+            if (!airplane_mode_available) {
+                return false;
+            }
+
             var all_hardware_locked = true;
             var all_software_locked = true;
 
@@ -156,12 +176,16 @@ public class RFKillManager : Object {
             var device = new RFKillDevice (this, event.idx, (RFKillDeviceType) event.type, event.soft != 0, event.hard != 0);
             _devices.append (device);
             device_added (device);
+            notify_property ("airplane-mode");
+            notify_property ("airplane-mode-available");
             break;
         case RFKillOperation.DELETE:
             var device = get_device (event.idx);
             if (device != null) {
                 _devices.remove (device);
                 device_deleted (device);
+                notify_property ("airplane-mode");
+                notify_property ("airplane-mode-available");
             }
             break;
         case RFKillOperation.CHANGE:

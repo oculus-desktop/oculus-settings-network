@@ -134,6 +134,7 @@ public class Network.MainView : Gtk.Box {
         rfkill = new RFKillManager ();
         rfkill.open ();
         rfkill.bind_property ("airplane-mode", airplane_switch, "active", BIDIRECTIONAL | SYNC_CREATE);
+        rfkill.bind_property ("airplane-mode-available", airplane_switch, "sensitive", SYNC_CREATE);
     }
 
     private void device_removed_cb (NM.Device device) {
