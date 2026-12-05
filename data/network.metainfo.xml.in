@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="addon">
-  <id>io.elementary.settings.network</id>
-  <extends>io.elementary.settings</extends>
-  <translation type="gettext">io.elementary.settings.network</translation>
+  <id>com.oculusdesktop.settings.network</id>
+  <extends>com.oculusdesktop.settings</extends>
+  <translation type="gettext">com.oculusdesktop.settings.network</translation>
   <metadata_license>CC0-1.0</metadata_license>
 
   <icon type="stock">preferences-system-network</icon>
@@ -28,6 +28,11 @@
   <project_group>Oculus Desktop</project_group>
 
   <releases>
+    <release version="27.0" date="2026-12-05" urgency="medium">
+      <description>
+        <p>Part of Oculus Desktop 27.0.</p>
+      </description>
+    </release>
     <release version="8.2.0" date="2025-09-09" urgency="medium">
       <description>
         <p>Minor updates</p>
