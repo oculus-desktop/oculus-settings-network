@@ -339,6 +339,8 @@ public class Network.TailscalePage : Network.Widgets.Page {
             service = yield Bus.get_proxy<TailscaleService> (
                 BusType.SESSION, "com.oculusdesktop.tailscale", "/com/oculusdesktop/Tailscale1"
             );
+            // Signing in can wait for an administrator password, longer than the default 25 seconds
+            ((DBusProxy) service).g_default_timeout = int.MAX;
             ((DBusProxy) service).g_properties_changed.connect (() => refresh ());
         } catch (Error e) {
             warning ("Could not reach the Tailscale service: %s", e.message);
