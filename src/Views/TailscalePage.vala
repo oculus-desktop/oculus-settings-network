@@ -94,7 +94,7 @@ public class Network.TailscalePage : Network.Widgets.Page {
         Object (
             title: _("Tailscale"),
             description: _("Tailscale connects your devices over a private, encrypted network. Share files, reach your other computers by name, and route your traffic through a device you trust."),
-            icon: new ThemedIcon ("network-vpn"),
+            icon: new ThemedIcon ("com.oculusdesktop.tailscale"),
             activatable: true
         );
     }
@@ -103,10 +103,10 @@ public class Network.TailscalePage : Network.Widgets.Page {
         // Switched off, or not installed
         off_placeholder = new Granite.Placeholder (_("Tailscale Is Off")) {
             description = _("Turn it on and sign in to join your tailnet."),
-            icon = new ThemedIcon ("network-vpn-disabled")
+            icon = new ThemedIcon ("com.oculusdesktop.tailscale")
         };
         turn_on_button = off_placeholder.append_button (
-            new ThemedIcon ("network-vpn"), _("Turn On Tailscale"), _("Start Tailscale and sign in to your tailnet")
+            new ThemedIcon ("com.oculusdesktop.tailscale"), _("Turn On Tailscale"), _("Start Tailscale and sign in to your tailnet")
         );
         turn_on_button.clicked.connect (turn_on);
 
@@ -796,7 +796,7 @@ public class Network.TailscalePage : Network.Widgets.Page {
         var dialog = new Granite.MessageDialog.with_image_from_icon_name (
             _("Turn Off Tailscale?"),
             _("This disconnects from your tailnet and stops the Tailscale service. You stay signed in, and turning it on again reconnects."),
-            "network-vpn-disabled",
+            "com.oculusdesktop.tailscale",
             Gtk.ButtonsType.CANCEL
         ) {
             modal = true,
