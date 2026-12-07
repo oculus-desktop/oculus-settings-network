@@ -34,6 +34,10 @@ private interface Network.TailscaleService : Object {
     [DBus (name = "SSH")]
     public abstract bool ssh { get; }
     public abstract string peers { owned get; }
+    public abstract string health { owned get; }
+    public abstract string shares { owned get; }
+    public abstract string current_network { owned get; }
+    public abstract string current_network_rule { owned get; }
 
     public abstract async void up () throws GLib.Error;
     public abstract async void down () throws GLib.Error;
@@ -47,6 +51,10 @@ private interface Network.TailscaleService : Object {
     [DBus (name = "SetExitNode")]
     public abstract async void change_exit_node (string node) throws GLib.Error;
     public abstract async void send_files (string device, string[] paths) throws GLib.Error;
+    public abstract async void share_folder (string path, bool funnel) throws GLib.Error;
+    public abstract async void stop_sharing () throws GLib.Error;
+    public abstract async string netcheck () throws GLib.Error;
+    public abstract void set_network_rule (string network, string rule) throws GLib.Error;
 }
 
 public class Network.TailscalePage : Network.Widgets.Page {
@@ -67,6 +75,13 @@ public class Network.TailscalePage : Network.Widgets.Page {
     private Adw.ActionRow paused_row;
     private Adw.ActionRow self_row;
     private Adw.PreferencesGroup peers_group;
+    private Adw.PreferencesGroup health_group;
+    private Adw.PreferencesGroup shares_group;
+    private Adw.ComboRow network_row;
+    private Gtk.Label netcheck_label;
+    private Gtk.Button netcheck_button;
+    private Adw.ActionRow[] health_rows = {};
+    private Adw.ActionRow[] share_rows = {};
     private Gtk.StringList exit_model;
     private string[] exit_addresses = {};
     private Adw.ActionRow[] peer_rows = {};
@@ -86,17 +101,14 @@ public class Network.TailscalePage : Network.Widgets.Page {
 
     construct {
         // Switched off, or not installed
-        turn_on_button = new Gtk.Button.with_label (_("Turn On Tailscale")) {
-            halign = CENTER
-        };
-        turn_on_button.add_css_class (Granite.STYLE_CLASS_SUGGESTED_ACTION);
-        turn_on_button.clicked.connect (turn_on);
-
         off_placeholder = new Granite.Placeholder (_("Tailscale Is Off")) {
             description = _("Turn it on and sign in to join your tailnet."),
             icon = new ThemedIcon ("network-vpn-disabled")
         };
-        off_placeholder.append_button (turn_on_button) ;
+        turn_on_button = off_placeholder.append_button (
+            new ThemedIcon ("network-vpn"), _("Turn On Tailscale"), _("Start Tailscale and sign in to your tailnet")
+        );
+        turn_on_button.clicked.connect (turn_on);
 
         // Needs sign in
         login_button = new Gtk.Button.with_label (_("Sign In")) {
@@ -127,7 +139,7 @@ public class Network.TailscalePage : Network.Widgets.Page {
         };
         dns_row.notify["active"].connect (() => {
             if (!updating) {
-                call.begin (() => service.change_accept_dns.begin (dns_row.active));
+                call (() => service.change_accept_dns.begin (dns_row.active));
             }
         });
 
@@ -137,7 +149,7 @@ public class Network.TailscalePage : Network.Widgets.Page {
         };
         ssh_row.notify["active"].connect (() => {
             if (!updating) {
-                call.begin (() => service.change_ssh.begin (ssh_row.active));
+                call (() => service.change_ssh.begin (ssh_row.active));
             }
         });
 
@@ -152,7 +164,7 @@ public class Network.TailscalePage : Network.Widgets.Page {
                 return;
             }
             var address = exit_addresses[exit_row.selected];
-            call.begin (() => service.change_exit_node.begin (address));
+            call (() => service.change_exit_node.begin (address));
         });
 
         lan_row = new Adw.SwitchRow () {
@@ -161,8 +173,31 @@ public class Network.TailscalePage : Network.Widgets.Page {
         };
         lan_row.notify["active"].connect (() => {
             if (!updating) {
-                call.begin (() => service.change_exit_node_allow_lan.begin (lan_row.active));
+                call (() => service.change_exit_node_allow_lan.begin (lan_row.active));
             }
+        });
+
+        network_row = new Adw.ComboRow () {
+            title = _("On This Network"),
+            model = new Gtk.StringList ({ _("Keep current setting"), _("Never use an exit node") })
+        };
+        network_row.notify["selected"].connect (() => {
+            if (updating || service == null || service.current_network == "") {
+                return;
+            }
+            string rule = "";
+            if (network_row.selected == 1) {
+                rule = "off";
+            } else if (network_row.selected > 1 && network_row.selected - 2 < exit_addresses.length - 1) {
+                rule = exit_addresses[network_row.selected - 1];
+            }
+            call (() => {
+                try {
+                    service.set_network_rule (service.current_network, rule);
+                } catch (Error e) {
+                    show_error (e.message);
+                }
+            });
         });
 
         paused_row = new Adw.ActionRow () {
@@ -179,6 +214,7 @@ public class Network.TailscalePage : Network.Widgets.Page {
         network_group.add (exit_row);
         network_group.add (lan_row);
         network_group.add (paused_row);
+        network_group.add (network_row);
         network_group.add (ssh_row);
 
         self_row = new Adw.ActionRow ();
@@ -189,7 +225,7 @@ public class Network.TailscalePage : Network.Widgets.Page {
         var sign_out_button = new Gtk.Button.with_label (_("Sign Out")) {
             valign = CENTER
         };
-        sign_out_button.clicked.connect (() => call.begin (() => service.logout.begin ()));
+        sign_out_button.clicked.connect (() => call (() => service.logout.begin ()));
         var sign_out_row = new Adw.ActionRow () {
             title = _("Tailnet"),
         };
@@ -214,6 +250,42 @@ public class Network.TailscalePage : Network.Widgets.Page {
         this_device_group.add (sign_out_row);
         this_device_group.add (turn_off_row);
 
+        health_group = new Adw.PreferencesGroup () {
+            title = _("Problems"),
+            visible = false
+        };
+
+        var share_button = new Gtk.Button.with_label (_("Share Folder…")) {
+            valign = CENTER
+        };
+        share_button.clicked.connect (() => share_folder_dialog ());
+        shares_group = new Adw.PreferencesGroup () {
+            title = _("Shared From This Computer"),
+            description = _("Folders other devices on your tailnet can open in a browser"),
+            header_suffix = share_button
+        };
+
+        netcheck_label = new Gtk.Label ("") {
+            selectable = true,
+            wrap = true,
+            xalign = 0,
+            visible = false
+        };
+        netcheck_label.add_css_class ("monospace");
+        netcheck_button = new Gtk.Button.with_label (_("Run Network Check")) {
+            halign = START
+        };
+        netcheck_button.clicked.connect (run_netcheck);
+
+        var diagnostics_group = new Adw.PreferencesGroup () {
+            title = _("Diagnostics"),
+            description = _("Check how well this computer can reach other devices and Tailscale relays")
+        };
+        var diagnostics_box = new Gtk.Box (VERTICAL, 12);
+        diagnostics_box.append (netcheck_button);
+        diagnostics_box.append (netcheck_label);
+        diagnostics_group.add (diagnostics_box);
+
         peers_group = new Adw.PreferencesGroup () {
             title = _("Devices"),
             description = _("Other devices on your tailnet")
@@ -234,8 +306,11 @@ public class Network.TailscalePage : Network.Widgets.Page {
         };
         connected_box.append (error_label);
         connected_box.append (network_group);
+        connected_box.append (health_group);
         connected_box.append (this_device_group);
         connected_box.append (peers_group);
+        connected_box.append (shares_group);
+        connected_box.append (diagnostics_group);
 
         var connected_scrolled = new Gtk.ScrolledWindow () {
             child = new Adw.Clamp () {
@@ -383,7 +458,7 @@ public class Network.TailscalePage : Network.Widgets.Page {
         self_row.subtitle = service.self_ip;
 
         // Exit nodes and the peer list come from the same JSON
-        int previous = exit_model.get_n_items ();
+        uint previous = exit_model.get_n_items ();
         exit_model.splice (0, previous, null);
         exit_addresses = {};
         exit_model.append (_("None"));
@@ -420,6 +495,191 @@ public class Network.TailscalePage : Network.Widgets.Page {
 
         exit_row.selected = selected;
         exit_row.sensitive = exit_addresses.length > 1 || selected != 0;
+
+        fill_network_rule ();
+        fill_health ();
+        fill_shares ();
+    }
+
+    private void fill_network_rule () {
+        var network = service.current_network;
+        network_row.visible = network != "";
+        if (network == "") {
+            return;
+        }
+
+        network_row.subtitle = network;
+        var model = new Gtk.StringList ({ _("Keep current setting"), _("Never use an exit node") });
+        uint selected = 0;
+        var rule = service.current_network_rule;
+        // exit_addresses[0] is "None"; the rest are the exit nodes, listed after the two fixed choices
+        for (int i = 1; i < exit_addresses.length; i++) {
+            model.append (_("Use %s").printf (exit_model.get_string (i)));
+            if (rule == exit_addresses[i]) {
+                selected = 1 + i;
+            }
+        }
+        if (rule == "off") {
+            selected = 1;
+        }
+        network_row.model = model;
+        network_row.selected = selected;
+    }
+
+    private void fill_health () {
+        foreach (var row in health_rows) {
+            health_group.remove (row);
+        }
+        health_rows = {};
+
+        try {
+            var parser = new Json.Parser ();
+            parser.load_from_data (service.health);
+            foreach (var element in parser.get_root ().get_array ().get_elements ()) {
+                var row = new Adw.ActionRow () {
+                    title = element.get_string (),
+                    title_lines = 0
+                };
+                row.add_prefix (new Gtk.Image.from_icon_name ("dialog-warning-symbolic"));
+                health_group.add (row);
+                health_rows += row;
+            }
+        } catch (Error e) {
+            warning ("Could not read the Tailscale health report: %s", e.message);
+        }
+        health_group.visible = health_rows.length > 0;
+    }
+
+    private void fill_shares () {
+        foreach (var row in share_rows) {
+            shares_group.remove (row);
+        }
+        share_rows = {};
+
+        try {
+            var parser = new Json.Parser ();
+            parser.load_from_data (service.shares);
+            foreach (var element in parser.get_root ().get_array ().get_elements ()) {
+                var share = element.get_object ();
+                var url = share.get_string_member ("url");
+                var row = new Adw.ActionRow () {
+                    title = share.get_string_member ("target"),
+                    subtitle = share.get_boolean_member ("funnel") ? _("%s · Public on the internet").printf (url) : url,
+                    subtitle_selectable = true
+                };
+
+                var copy_url = copy_button ();
+                copy_url.tooltip_text = _("Copy Link");
+                copy_url.clicked.connect (() => copy (url));
+                row.add_suffix (copy_url);
+
+                shares_group.add (row);
+                share_rows += row;
+            }
+
+            if (share_rows.length > 0) {
+                var stop = new Adw.ActionRow () {
+                    title = _("Stop Sharing")
+                };
+                var stop_button = new Gtk.Button.with_label (_("Stop All")) {
+                    valign = CENTER
+                };
+                stop_button.clicked.connect (() => call (() => service.stop_sharing.begin ((o, r) => {
+                    try {
+                        service.stop_sharing.end (r);
+                    } catch (Error e) {
+                        show_error (e.message);
+                    }
+                })));
+                stop.add_suffix (stop_button);
+                shares_group.add (stop);
+                share_rows += stop;
+            }
+        } catch (Error e) {
+            warning ("Could not read the shares: %s", e.message);
+        }
+    }
+
+    private void share_folder_dialog () {
+        var chooser = new Gtk.FileDialog () {
+            title = _("Choose a Folder to Share")
+        };
+        chooser.select_folder.begin ((Gtk.Window) get_root (), null, (obj, res) => {
+            try {
+                var folder = chooser.select_folder.end (res);
+                ask_funnel (folder.get_path ());
+            } catch (Error e) {
+                // dismissed
+            }
+        });
+    }
+
+    /* Sharing with the tailnet is the normal case; making it public on the internet needs an explicit yes. */
+    private void ask_funnel (string path) {
+        var dialog = new Granite.MessageDialog.with_image_from_icon_name (
+            _("Who Can Open This Folder?"),
+            _("Share it with your tailnet, or make it public so anyone on the internet who has the link can open it."),
+            "folder-publicshare",
+            Gtk.ButtonsType.CANCEL
+        ) {
+            modal = true,
+            transient_for = (Gtk.Window) get_root ()
+        };
+        dialog.add_button (_("Your Tailnet"), 1).add_css_class (Granite.STYLE_CLASS_SUGGESTED_ACTION);
+        dialog.add_button (_("Public…"), 2).add_css_class (Granite.STYLE_CLASS_DESTRUCTIVE_ACTION);
+        dialog.response.connect ((response) => {
+            dialog.destroy ();
+            if (response == 2) {
+                confirm_public (path);
+            } else if (response == 1) {
+                start_share (path, false);
+            }
+        });
+        dialog.present ();
+    }
+
+    private void confirm_public (string path) {
+        var dialog = new Granite.MessageDialog.with_image_from_icon_name (
+            _("Make This Folder Public?"),
+            _("Anyone on the internet who has the link can see everything in “%s”. Stop sharing at any time from this page.").printf (Path.get_basename (path)),
+            "dialog-warning",
+            Gtk.ButtonsType.CANCEL
+        ) {
+            modal = true,
+            transient_for = (Gtk.Window) get_root ()
+        };
+        dialog.add_button (_("Make Public"), Gtk.ResponseType.ACCEPT).add_css_class (Granite.STYLE_CLASS_DESTRUCTIVE_ACTION);
+        dialog.response.connect ((response) => {
+            dialog.destroy ();
+            if (response == Gtk.ResponseType.ACCEPT) {
+                start_share (path, true);
+            }
+        });
+        dialog.present ();
+    }
+
+    private void start_share (string path, bool funnel) {
+        call (() => service.share_folder.begin (path, funnel, (obj, res) => {
+            try {
+                service.share_folder.end (res);
+            } catch (Error e) {
+                show_error (e.message);
+            }
+        }));
+    }
+
+    private void run_netcheck () {
+        netcheck_button.sensitive = false;
+        netcheck_label.label = _("Checking…");
+        netcheck_label.visible = true;
+        service.netcheck.begin ((obj, res) => {
+            try {
+                netcheck_label.label = service.netcheck.end (res).strip ();
+            } catch (Error e) {
+                netcheck_label.label = e.message;
+            }
+            netcheck_button.sensitive = true;
+        });
     }
 
     private void add_peer_row (Json.Object peer, string name, string ip, bool online) {
