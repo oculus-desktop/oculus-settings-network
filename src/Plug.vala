@@ -77,6 +77,9 @@ namespace Network {
             search_results.set ("%s → %s".printf (display_name, _("IP Address")), "");
             search_results.set ("%s → %s".printf (display_name, _("Hotspot")), "");
             search_results.set ("%s → %s".printf (display_name, _("VPN")), "");
+            search_results.set ("%s → %s".printf (display_name, _("Tailscale")), "");
+            search_results.set ("%s → %s".printf (display_name, _("Exit Node")), "");
+            search_results.set ("%s → %s".printf (display_name, _("MagicDNS")), "");
             return search_results;
         }
     }

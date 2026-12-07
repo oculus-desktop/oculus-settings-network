@@ -29,6 +29,7 @@ public class Network.MainView : Gtk.Box {
     private NM.Device current_device = null;
     private RFKillManager rfkill;
     private VPNPage vpn_page;
+    private TailscalePage tailscale_page;
 
     construct {
         network_interface = new GLib.List<Widgets.Page> ();
@@ -43,6 +44,11 @@ public class Network.MainView : Gtk.Box {
 
         vpn_page = new VPNPage ();
         var vpn = new Widgets.DeviceItem.from_page (vpn_page) {
+            item_type = VIRTUAL
+        };
+
+        tailscale_page = new TailscalePage ();
+        var tailscale = new Widgets.DeviceItem.from_page (tailscale_page) {
             item_type = VIRTUAL
         };
 
@@ -61,6 +67,7 @@ public class Network.MainView : Gtk.Box {
         device_list.set_header_func (update_headers);
         device_list.append (proxy);
         device_list.append (vpn);
+        device_list.append (tailscale);
 
         var airplane_switch = new Granite.SwitchModelButton (_("Airplane Mode")) {
             hexpand = true,
@@ -74,6 +81,7 @@ public class Network.MainView : Gtk.Box {
             hexpand = true
         };
         content.add_child (vpn_page);
+        content.add_child (tailscale_page);
         content.add_child (proxy.page);
 
         var scrolled_window = new Gtk.ScrolledWindow () {
