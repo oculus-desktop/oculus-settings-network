@@ -38,6 +38,8 @@ private interface Network.TailscaleService : Object {
     public abstract string shares { owned get; }
     public abstract string current_network { owned get; }
     public abstract string current_network_rule { owned get; }
+    public abstract string server { owned get; }
+    public abstract bool managed { get; }
 
     public abstract async void up () throws GLib.Error;
     public abstract async void down () throws GLib.Error;
@@ -78,6 +80,9 @@ public class Network.TailscalePage : Network.Widgets.Page {
     private Adw.PreferencesGroup health_group;
     private Adw.PreferencesGroup shares_group;
     private Adw.ComboRow network_row;
+    private Adw.ActionRow server_row;
+    private Gtk.Button server_button;
+    private Gtk.Button login_server_button;
     private Gtk.Label netcheck_label;
     private Gtk.Button netcheck_button;
     private Adw.ActionRow[] health_rows = {};
@@ -131,6 +136,12 @@ public class Network.TailscalePage : Network.Widgets.Page {
         });
         login_box.append (login_button);
         login_box.append (spinner);
+        login_server_button = new Gtk.Button.with_label (_("Use Another Server…")) {
+            halign = CENTER
+        };
+        login_server_button.add_css_class ("flat");
+        login_server_button.clicked.connect (server_dialog);
+        login_box.append (login_server_button);
 
         // Connected
         dns_row = new Adw.SwitchRow () {
@@ -243,11 +254,21 @@ public class Network.TailscalePage : Network.Widgets.Page {
         };
         turn_off_row.add_suffix (turn_off_button);
 
+        server_button = new Gtk.Button.with_label (_("Change…")) {
+            valign = CENTER
+        };
+        server_button.clicked.connect (server_dialog);
+        server_row = new Adw.ActionRow () {
+            title = _("Server")
+        };
+        server_row.add_suffix (server_button);
+
         var this_device_group = new Adw.PreferencesGroup () {
             title = _("This Device")
         };
         this_device_group.add (self_row);
         this_device_group.add (sign_out_row);
+        this_device_group.add (server_row);
         this_device_group.add (turn_off_row);
 
         health_group = new Adw.PreferencesGroup () {
@@ -399,7 +420,69 @@ public class Network.TailscalePage : Network.Widgets.Page {
                 break;
         }
 
+        // A managed computer keeps its server; turning off and signing out ask for the parent
+        if (service != null) {
+            server_button.sensitive = !service.managed;
+            login_server_button.visible = !service.managed;
+            login_button.sensitive = !service.managed;
+            if (service.managed) {
+                server_row.subtitle = _("Managed by your parent");
+            }
+        }
+
         updating = false;
+    }
+
+    /* Tailscale's own service, or a Headscale server. Saving it needs an administrator and signs out. */
+    private void server_dialog () {
+        var entry = new Gtk.Entry () {
+            placeholder_text = "https://headscale.example.com",
+            text = service.server,
+            input_purpose = URL,
+            activates_default = true
+        };
+
+        var dialog = new Granite.MessageDialog.with_image_from_icon_name (
+            _("Tailscale Server"),
+            _("Enter the address of a Headscale server, or leave this empty to use Tailscale's service. Changing it signs this computer out."),
+            "com.oculusdesktop.tailscale",
+            Gtk.ButtonsType.CANCEL
+        ) {
+            modal = true,
+            transient_for = (Gtk.Window?) get_root ()
+        };
+        dialog.custom_bin.append (entry);
+        var save = dialog.add_button (_("Save"), Gtk.ResponseType.ACCEPT);
+        save.add_css_class (Granite.STYLE_CLASS_SUGGESTED_ACTION);
+        dialog.set_default_widget (save);
+
+        entry.changed.connect (() => {
+            var text = entry.text.strip ();
+            save.sensitive = text == "" || text.has_prefix ("https://") && text.length > 8;
+        });
+        dialog.response.connect ((response) => {
+            if (response == Gtk.ResponseType.ACCEPT && entry.text.strip () != service.server) {
+                set_server.begin (entry.text.strip ());
+            }
+            dialog.destroy ();
+        });
+        dialog.present ();
+    }
+
+    private async void set_server (string url) {
+        error_label.visible = false;
+        try {
+            var process = new Subprocess (SubprocessFlags.STDERR_PIPE, "pkexec", HELPER, "set-server", url);
+            string? stderr_text;
+            yield process.communicate_utf8_async (null, null, null, out stderr_text);
+            // 126 and 127: the authentication prompt was dismissed
+            var code = process.get_exit_status ();
+            if (!process.get_successful () && code != 126 && code != 127) {
+                show_error ((stderr_text ?? "").strip ());
+            }
+        } catch (Error e) {
+            show_error (e.message);
+        }
     }
 
     private void show_off (string text, Switchboard.SettingsPage.StatusType type) {
@@ -445,6 +528,8 @@ public class Network.TailscalePage : Network.Widgets.Page {
     private void fill_connected () {
         tailnet_name = service.tailnet;
         notify_property ("tailnet-name");
+
+        server_row.subtitle = service.server != "" ? service.server : _("Tailscale");
 
         dns_row.active = service.magic_dns;
         ssh_row.active = service.ssh;
