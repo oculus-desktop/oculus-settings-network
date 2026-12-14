@@ -81,6 +81,7 @@ public class Network.TailscalePage : Network.Widgets.Page {
     private Adw.PreferencesGroup shares_group;
     private Adw.ComboRow network_row;
     private Adw.ActionRow server_row;
+    private Gtk.Button sign_out_button;
     private Gtk.Button server_button;
     private Gtk.Button login_server_button;
     private Gtk.Label netcheck_label;
@@ -233,7 +234,7 @@ public class Network.TailscalePage : Network.Widgets.Page {
         copy_self.clicked.connect (() => copy (service.self_ip));
         self_row.add_suffix (copy_self);
 
-        var sign_out_button = new Gtk.Button.with_label (_("Sign Out")) {
+        sign_out_button = new Gtk.Button.with_label (_("Sign Out")) {
             valign = CENTER
         };
         sign_out_button.clicked.connect (() => call (() => service.logout.begin ()));
@@ -425,9 +426,19 @@ public class Network.TailscalePage : Network.Widgets.Page {
             server_button.sensitive = !service.managed;
             login_server_button.visible = !service.managed;
             login_button.sensitive = !service.managed;
+            // Signing out is refused outright there; Turn Off stays, as its password prompt can ask the parent
+            sign_out_button.sensitive = !service.managed;
+            // Nothing here can be changed on a managed computer: only the parent may
             if (service.managed) {
                 server_row.subtitle = _("Managed by your parent");
+                status_switch.sensitive = false;
+                turn_on_button.sensitive = false;
+                exit_row.sensitive = false;
+                lan_row.sensitive = false;
             }
+            dns_row.sensitive = !service.managed;
+            ssh_row.sensitive = !service.managed;
+            network_row.sensitive = !service.managed;
         }
 
         updating = false;
