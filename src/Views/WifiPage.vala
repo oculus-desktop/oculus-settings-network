@@ -250,7 +250,11 @@ public class Network.WifiInterface : Network.Widgets.Page {
             critical ("Couldn't remove an access point which has not been added.");
         } else {
             if (!found_item.remove_ap (ap)) {
-                found_item.destroy ();
+                if (active_wifi_item == found_item) {
+                    active_wifi_item = null;
+                }
+
+                wifi_list.remove (found_item);
             }
         }
 
@@ -328,7 +332,7 @@ public class Network.WifiInterface : Network.Widgets.Page {
             old_active.visible = true;
 
             if (connected_frame != null && connected_frame.get_child () != null) {
-                connected_frame.get_child ().destroy ();
+                connected_frame.child = null;
             }
         } else if (active_access_point != null && active_wifi_item != old_active) {
 
@@ -336,7 +340,7 @@ public class Network.WifiInterface : Network.Widgets.Page {
                 old_active.visible = true;
 
                 if (connected_frame != null && connected_frame.get_child () != null) {
-                    connected_frame.get_child ().destroy ();
+                    connected_frame.child = null;
                 }
             }
 

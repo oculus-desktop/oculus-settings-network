@@ -208,7 +208,17 @@ public class Network.VPNPage : Network.Widgets.Page {
 
     public void remove_connection (NM.RemoteConnection connection) {
         var item = get_item_by_uuid (connection.get_uuid ());
-        item.destroy ();
+        if (item == null) {
+            return;
+        }
+
+        // Removed elsewhere while its undo time was still running: nothing is left to delete
+        if (sel_row == item) {
+            sel_row = null;
+        }
+
+        vpn_list.remove (item);
+        update ();
     }
 
     private VPNMenuItem? get_item_by_uuid (string uuid) {

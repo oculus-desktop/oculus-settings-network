@@ -146,14 +146,19 @@ public class Network.MainView : Gtk.Box {
     }
 
     private void device_removed_cb (NM.Device device) {
+        // A wireless device has two pages: its own and the hotspot one
+        var gone = new GLib.List<Widgets.Page> ();
         foreach (var widget_interface in network_interface) {
             if (widget_interface.device == device) {
-                network_interface.remove (widget_interface);
-
-                // Implementation call
-                remove_interface (widget_interface);
-                break;
+                gone.append (widget_interface);
             }
+        }
+
+        foreach (var widget_interface in gone) {
+            network_interface.remove (widget_interface);
+
+            // Implementation call
+            remove_interface (widget_interface);
         }
 
         update_interfaces_names ();
@@ -291,7 +296,7 @@ public class Network.MainView : Gtk.Box {
             remove_iface_from_list (widget_interface);
         }
 
-        widget_interface.destroy ();
+        content.remove (widget_interface);
     }
 
     private void remove_iface_from_list (Widgets.Page iface) {
