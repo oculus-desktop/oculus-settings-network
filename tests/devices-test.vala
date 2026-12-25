@@ -826,6 +826,13 @@ private static void vpns_connect_and_disconnect () {
     fake.set_active_state (wg, 3);
     wait_for (() => tunnel.state == NM.DeviceState.DISCONNECTED, "the tunnel to close");
     fake.remove_active (wg, {});
+
+    // One that is already up when it appears has no step left to report
+    wg = fake.add_active (wireguard_profile, "Tunnel", tunnel.connection.get_uuid (), "wireguard", 2, {});
+    wait_for (() => tunnel.state == NM.DeviceState.ACTIVATED, "the row of a tunnel that is already up");
+    fake.set_active_state (wg, 3);
+    wait_for (() => tunnel.state == NM.DeviceState.DISCONNECTED, "the tunnel to close again");
+    fake.remove_active (wg, {});
 }
 
 private static void vpn_details_are_shown () {

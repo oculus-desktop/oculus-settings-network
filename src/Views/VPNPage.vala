@@ -109,7 +109,8 @@ public class Network.VPNPage : Network.Widgets.Page {
 
         update ();
         unowned NetworkManager network_manager = NetworkManager.get_default ();
-        network_manager.client.notify["active-connections"].connect (update_active_connections);
+        // Refresh the rows too: a connection that is already up when it appears reports no further state
+        network_manager.client.notify["active-connections"].connect (update);
     }
 
     protected override void update () {
