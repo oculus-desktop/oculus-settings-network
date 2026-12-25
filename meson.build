@@ -36,6 +36,17 @@ subdir('data')
 subdir('src')
 subdir('po')
 
+# The tests compile the panel's own sources. Declared here, so Meson keeps the sources' folders apart
+test_program = executable(
+    'test-panel',
+    'tests' / 'panel-test.vala',
+    plug_files, config_file,
+    dependencies: plug_deps,
+    vala_args: args,
+    build_by_default: false
+)
+subdir('tests')
+
 vapigen = find_program('vapigen', required: false)
 g_ir_dep = dependency('gobject-introspection-1.0', required: false)
 if vapigen.found() and g_ir_dep.found()

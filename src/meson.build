@@ -31,22 +31,24 @@ if libnm_dep.version().version_compare('>=1.43.3')
     args += '--define=HAS_NM_1_43'
 endif
 
+plug_deps = [
+    dependency('glib-2.0'),
+    dependency('gobject-2.0'),
+    dependency('granite-7', version: '>=7.4.0'),
+    dependency('gtk4'),
+    dependency('json-glib-1.0'),
+    dependency('libadwaita-1', version: '>=1.4'),
+    libnm_dep,
+    dependency('libnma-gtk4'),
+    meson.get_compiler('vala').find_library('posix'),
+    switchboard_dep
+]
+
 shared_module(
     meson.project_name(),
     plug_files,
     config_file,
-    dependencies: [
-        dependency('glib-2.0'),
-        dependency('gobject-2.0'),
-        dependency('granite-7', version: '>=7.4.0'),
-        dependency('gtk4'),
-        dependency('json-glib-1.0'),
-        dependency('libadwaita-1', version: '>=1.4'),
-        libnm_dep,
-        dependency('libnma-gtk4'),
-        meson.get_compiler('vala').find_library('posix'),
-        switchboard_dep
-    ],
+    dependencies: plug_deps,
     vala_args: args,
     install: true,
     install_dir : join_paths(switchboard_plugsdir, 'network')
