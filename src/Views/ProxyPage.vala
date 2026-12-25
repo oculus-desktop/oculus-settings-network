@@ -48,6 +48,7 @@ namespace Network.Widgets {
                 halign = Gtk.Align.CENTER,
                 stack = stack
             };
+            Marble.StackSwitcher.style (stackswitcher);
 
             var sizegroup = new Gtk.SizeGroup (HORIZONTAL);
             unowned var switcher_child = stackswitcher.get_first_child ();
