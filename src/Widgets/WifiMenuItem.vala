@@ -228,6 +228,12 @@ public class Network.WifiMenuItem : Gtk.ListBoxRow {
     public bool remove_ap (NM.AccessPoint ap) {
         _ap.remove (ap);
         update_tmp_ap ();
-        return !_ap.is_empty;
+        if (_ap.is_empty) {
+            return false;
+        }
+
+        // The signal and encryption shown are those of an access point which is still there
+        update ();
+        return true;
     }
 }

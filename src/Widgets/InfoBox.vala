@@ -20,7 +20,8 @@ public class Network.Widgets.InfoBox : Gtk.Box {
     private Gtk.Switch auto_connect_switch;
     private Gtk.Switch reduce_data_switch;
     private Granite.HeaderLabel ip6address_head;
-    private NM.RemoteConnection connection;
+    // The profile in use, if the adapter has one up
+    private NM.RemoteConnection? connection;
 
     public InfoBox.from_device (NM.Device device) {
         Object (device: device);
@@ -127,18 +128,22 @@ public class Network.Widgets.InfoBox : Gtk.Box {
         append (reduce_data_box);
         append (auto_connect_box);
 
-        connection = device.get_active_connection ().connection;
-        connection.changed.connect (update_settings);
+        device.notify["active-connection"].connect (follow_connection);
 
         device.state_changed.connect (() => {
+            follow_connection ();
             update_status ();
             info_changed ();
         });
 
-        update_settings ();
+        follow_connection ();
         update_status ();
 
         auto_connect_switch.notify["active"].connect (() => {
+            if (connection == null) {
+                return;
+            }
+
             var setting_connection = connection.get_setting_connection ();
             if (setting_connection.autoconnect == auto_connect_switch.active) {
                 return;
@@ -149,6 +154,10 @@ public class Network.Widgets.InfoBox : Gtk.Box {
         });
 
         reduce_data_switch.notify["active"].connect (() => {
+            if (connection == null) {
+                return;
+            }
+
             var setting_connection = connection.get_setting_connection ();
             var metered = setting_connection.metered;
 
@@ -237,6 +246,25 @@ public class Network.Widgets.InfoBox : Gtk.Box {
             message_dialog.show_error_details (e.message);
             message_dialog.response.connect (message_dialog.destroy);
             message_dialog.present ();
+        }
+    }
+
+    private void follow_connection () {
+        unowned var active = device.get_active_connection ();
+        NM.RemoteConnection? current = active != null ? active.connection : null;
+        auto_connect_switch.sensitive = reduce_data_switch.sensitive = current != null;
+        if (current == connection) {
+            return;
+        }
+
+        if (connection != null) {
+            connection.changed.disconnect (update_settings);
+        }
+
+        connection = current;
+        if (connection != null) {
+            connection.changed.connect (update_settings);
+            update_settings ();
         }
     }
 

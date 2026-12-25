@@ -61,8 +61,12 @@ public class RFKillManager : Object {
         _devices = new List<RFKillDevice> ();
     }
 
+    // Tests read and write a file of their own instead of the machine's radios
+    // No initialiser: it would run when the class is first used and undo what a test had set before that
+    public static string? device_path;
+
     public void open () {
-        fd = Posix.open ("/dev/rfkill", Posix.O_RDWR);
+        fd = Posix.open (device_path ?? "/dev/rfkill", Posix.O_RDWR);
         Posix.fcntl (fd, Posix.F_SETFL, Posix.O_NONBLOCK);
 
         /* Read initial state */

@@ -195,7 +195,9 @@ public class Network.WifiInterface : Network.Widgets.Page {
         active_ap = wifi_device.get_active_access_point ();
 
         if (active_wifi_item != null) {
-            if (active_wifi_item.state == NM.DeviceState.PREPARE) {
+            // NetworkManager may drop the access point before the adapter's state changes
+            if (active_wifi_item.state == NM.DeviceState.PREPARE ||
+                active_wifi_item.state == NM.DeviceState.ACTIVATED) {
                 active_wifi_item.state = NM.DeviceState.DISCONNECTED;
             }
             active_wifi_item = null;
@@ -465,7 +467,11 @@ public class Network.WifiInterface : Network.Widgets.Page {
 
         var connection = NM.SimpleConnection.new ();
 
-        if (row.is_secured) {
+        // Encrypted without a password: there is nothing to ask for
+        var is_owe = NM.@80211ApSecurityFlags.KEY_MGMT_OWE in row.ap.get_rsn_flags () ||
+                     NM.@80211ApSecurityFlags.KEY_MGMT_OWE in row.ap.get_wpa_flags ();
+
+        if (row.is_secured && !is_owe) {
             var s_con = new NM.SettingConnection () {
                 uuid = NM.Utils.uuid_generate ()
             };
@@ -516,8 +522,7 @@ public class Network.WifiInterface : Network.Widgets.Page {
                 wifi_dialog.destroy ();
             });
         } else {
-            if (NM.@80211ApSecurityFlags.KEY_MGMT_OWE in row.ap.get_rsn_flags () ||
-                NM.@80211ApSecurityFlags.KEY_MGMT_OWE in row.ap.get_wpa_flags ()) {
+            if (is_owe) {
                 var s_con = new NM.SettingConnection () {
                     uuid = NM.Utils.uuid_generate ()
                 };

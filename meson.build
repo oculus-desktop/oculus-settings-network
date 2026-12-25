@@ -45,6 +45,14 @@ test_program = executable(
     vala_args: args,
     build_by_default: false
 )
+devices_test_program = executable(
+    'test-devices',
+    'tests' / 'devices-test.vala', 'tests' / 'fake-network-manager.vala',
+    plug_files, config_file,
+    dependencies: plug_deps,
+    vala_args: args,
+    build_by_default: false
+)
 subdir('tests')
 
 vapigen = find_program('vapigen', required: false)

@@ -117,7 +117,10 @@ public class Network.MainView : Gtk.Box {
         append (paned);
 
         device_list.row_selected.connect ((row) => {
-            row.activate ();
+            // Null when the selected row is removed, or nothing is selected while networking is off
+            if (row != null) {
+                row.activate ();
+            }
         });
 
         device_list.row_activated.connect ((row) => {
@@ -282,7 +285,7 @@ public class Network.MainView : Gtk.Box {
     }
 
     private void remove_interface (Widgets.Page widget_interface) {
-        if (content.get_visible_child () == widget_interface) {
+        if (content.get_visible_child () == widget_interface && device_list.get_selected_row () != null) {
             var row = device_list.get_selected_row ();
             int index = device_list.get_selected_row ().get_index ();
             remove_iface_from_list (widget_interface);
