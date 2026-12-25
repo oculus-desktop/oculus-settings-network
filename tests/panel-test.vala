@@ -365,7 +365,17 @@ private static void proxy_mode_shows_and_switches () {
     var page = new Network.Widgets.ProxyPage ();
     assert_cmpstr (page.status, EQ, "Disabled");
 
-    // Not covered: turning on from "none" to "manual" behind the page's back, which the page turns into "auto"
+    // A mode set elsewhere is shown, not rewritten, whether the page is open or about to be
+    settings.set_string ("mode", "manual");
+    assert_cmpstr (settings.get_string ("mode"), EQ, "manual");
+    assert_cmpstr (page.status, EQ, "Enabled (manual mode)");
+    assert_true (page.status_switch.active);
+    var opened = new Network.Widgets.ProxyPage ();
+    assert_cmpstr (settings.get_string ("mode"), EQ, "manual");
+    assert_true (opened.status_switch.active);
+    settings.set_string ("mode", "none");
+    assert_false (page.status_switch.active);
+
     settings.set_string ("mode", "auto");
     assert_cmpstr (page.status, EQ, "Enabled (auto mode)");
     assert_true (page.status_switch.active);

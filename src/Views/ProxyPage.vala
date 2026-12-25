@@ -70,10 +70,10 @@ namespace Network.Widgets {
         }
 
         protected override void control_switch_activated () {
-            if (status_switch.active) {
-                Network.Plug.proxy_settings.set_string ("mode", "auto");
-            } else {
-                Network.Plug.proxy_settings.set_string ("mode", "none");
+            // The switch also moves to follow the mode, which is then left as it is
+            var enabled = Network.Plug.proxy_settings.get_string ("mode") != "none";
+            if (status_switch.active != enabled) {
+                Network.Plug.proxy_settings.set_string ("mode", status_switch.active ? "auto" : "none");
             }
         }
 
