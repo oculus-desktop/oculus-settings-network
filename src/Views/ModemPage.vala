@@ -24,6 +24,7 @@ namespace Network.Widgets {
         public ModemInterface (NM.Device device) {
             Object (
                 activatable: true,
+                description: _("View and configure this mobile data connection."),
                 device: device,
                 icon: new ThemedIcon ("network-cellular")
             );

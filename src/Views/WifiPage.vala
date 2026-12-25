@@ -30,6 +30,7 @@ public class Network.WifiInterface : Network.Widgets.Page {
     public WifiInterface (NM.Device device) {
         Object (
             activatable: true,
+            description: _("Join a wireless network and manage this adapter."),
             device: device
         );
     }

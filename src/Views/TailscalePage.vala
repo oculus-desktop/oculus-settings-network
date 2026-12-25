@@ -320,12 +320,7 @@ public class Network.TailscalePage : Network.Widgets.Page {
         };
         error_label.add_css_class (Granite.STYLE_CLASS_ERROR);
 
-        var connected_box = new Gtk.Box (VERTICAL, 24) {
-            margin_top = 12,
-            margin_bottom = 12,
-            margin_start = 12,
-            margin_end = 12
-        };
+        var connected_box = new Gtk.Box (VERTICAL, 24);
         connected_box.append (error_label);
         connected_box.append (network_group);
         connected_box.append (health_group);
@@ -335,10 +330,7 @@ public class Network.TailscalePage : Network.Widgets.Page {
         connected_box.append (diagnostics_group);
 
         var connected_scrolled = new Gtk.ScrolledWindow () {
-            child = new Adw.Clamp () {
-                child = connected_box,
-                maximum_size = 640
-            }
+            child = connected_box
         };
 
         stack = new Gtk.Stack ();

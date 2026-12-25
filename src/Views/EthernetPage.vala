@@ -26,6 +26,7 @@ namespace Network.Widgets {
         public EtherInterface (NM.Device device) {
             Object (
                 activatable: true,
+                description: _("View and configure this wired connection."),
                 device: device,
                 icon: new ThemedIcon ("network-wired")
             );

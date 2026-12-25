@@ -27,6 +27,7 @@ namespace Network.Widgets {
             Object (
                 activatable: true,
                 title: _("Proxy"),
+                description: _("Send network traffic through another server."),
                 icon: new ThemedIcon ("preferences-system-network")
             );
 
