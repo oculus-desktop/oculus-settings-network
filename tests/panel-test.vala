@@ -225,6 +225,9 @@ private static Gtk.Button button (Gtk.Widget root, string label) {
     error ("No button called %s", label);
 }
 
+// The page of the running case
+private static Network.TailscalePage page;
+
 private static Network.TailscalePage connected_page () {
     fake.state = "Running";
     fake.managed = false;
@@ -234,8 +237,33 @@ private static Network.TailscalePage connected_page () {
     return page;
 }
 
+// Each Tailscale case starts with the service connected, nothing asked of it, and a page of its own
+private static void set_up_tailscale (void* fixture) {
+    page = connected_page ();
+}
+
+private static void tear_down_tailscale (void* fixture) {
+    page = null;
+    fake.managed = false;
+    set_state ("Running");
+    changed ("Managed", new Variant.boolean (false));
+}
+
+// Each proxy case starts and ends with the proxy settings as they were
+private static void reset_proxy (void* fixture) {
+    Network.Plug.proxy_settings.reset ("mode");
+    Network.Plug.proxy_settings.reset ("ignore-hosts");
+    var http = new GLib.Settings ("org.gnome.system.proxy.http");
+    http.reset ("host");
+    http.reset ("port");
+    foreach (unowned var kind in new string[] { "https", "ftp", "socks" }) {
+        var other = new GLib.Settings ("org.gnome.system.proxy." + kind);
+        other.reset ("host");
+        other.reset ("port");
+    }
+}
+
 private static void shows_the_tailnet () {
-    var page = connected_page ();
     assert_true (page.status_switch.active);
     assert_cmpstr (page.tailnet_name, EQ, "example.org.github");
     assert_cmpstr (((Adw.ActionRow) row (page, "Tailnet")).subtitle, EQ, "example.org.github");
@@ -261,7 +289,6 @@ private static void shows_the_tailnet () {
 }
 
 private static void changes_are_sent_to_the_service () {
-    var page = connected_page ();
 
     ((Adw.SwitchRow) row (page, "MagicDNS")).active = false;
     wait_for (() => fake.asked () == "dns false;", "MagicDNS");
@@ -289,7 +316,6 @@ private static void changes_are_sent_to_the_service () {
 }
 
 private static void failures_and_checks_are_shown () {
-    var page = connected_page ();
     button (page, "Stop All").clicked ();
     wait_for (() => {
         var labels = all (page, typeof (Gtk.Label));
@@ -317,7 +343,6 @@ private static void failures_and_checks_are_shown () {
 }
 
 private static void follows_the_state_of_the_service () {
-    var page = connected_page ();
     var stack = (Gtk.Stack) all (page, typeof (Gtk.Stack))[0];
 
     set_state ("NeedsLogin");
@@ -348,7 +373,6 @@ private static void follows_the_state_of_the_service () {
 }
 
 private static void a_managed_account_cannot_change_it () {
-    var page = connected_page ();
     fake.managed = true;
     changed ("Managed", new Variant.boolean (true));
     wait_for (() => !button (page, "Sign Out").sensitive, "the controls to lock");
@@ -357,7 +381,6 @@ private static void a_managed_account_cannot_change_it () {
     assert_false (((Adw.SwitchRow) row (page, "Tailscale SSH")).sensitive);
     assert_false (((Adw.ComboRow) row (page, "Exit Node")).sensitive);
     assert_cmpstr (((Adw.ActionRow) row (page, "Server")).subtitle, EQ, "Managed by your parent");
-    fake.managed = false;
 }
 
 private static void proxy_mode_shows_and_switches () {
@@ -387,7 +410,6 @@ private static void proxy_mode_shows_and_switches () {
     page.status_switch.active = true;
     assert_cmpstr (settings.get_string ("mode"), EQ, "auto");
     assert_cmpstr (page.status, EQ, "Enabled (auto mode)");
-    settings.reset ("mode");
 }
 
 private static void one_proxy_for_every_protocol () {
@@ -420,9 +442,6 @@ private static void one_proxy_for_every_protocol () {
     same.active = false;
     http.set_string ("host", "other.example");
     assert_cmpstr (socks.get_string ("host"), EQ, "proxy.example");
-    http.reset ("host");
-    http.reset ("port");
-    Network.Plug.proxy_settings.reset ("mode");
 }
 
 private static void proxy_exceptions_are_added_and_removed () {
@@ -440,7 +459,6 @@ private static void proxy_exceptions_are_added_and_removed () {
     assert_cmpuint (rows.length, EQ, 3);
     button (rows[1], "Remove exception").clicked ();
     assert_cmpstr (string.joinv ("|", settings.get_strv ("ignore-hosts")), EQ, "localhost|b.example");
-    settings.reset ("ignore-hosts");
 }
 
 private static NM.Connection wifi (string mode, bool secured, string method) {
@@ -524,15 +542,26 @@ public static int main (string[] args) {
     start_fake_service ();
     Network.Plug.proxy_settings = new GLib.Settings ("org.gnome.system.proxy");
 
-    Test.add_func ("/tailscale/shows", shows_the_tailnet);
-    Test.add_func ("/tailscale/changes", changes_are_sent_to_the_service);
-    Test.add_func ("/tailscale/errors", failures_and_checks_are_shown);
-    Test.add_func ("/tailscale/states", follows_the_state_of_the_service);
-    Test.add_func ("/tailscale/managed", a_managed_account_cannot_change_it);
+    var tailscale_suite = new TestSuite ("tailscale");
+    tailscale_suite.add (new TestCase ("shows", set_up_tailscale,
+        (fixture) => shows_the_tailnet (), tear_down_tailscale));
+    tailscale_suite.add (new TestCase ("changes", set_up_tailscale,
+        (fixture) => changes_are_sent_to_the_service (), tear_down_tailscale));
+    tailscale_suite.add (new TestCase ("errors", set_up_tailscale,
+        (fixture) => failures_and_checks_are_shown (), tear_down_tailscale));
+    tailscale_suite.add (new TestCase ("states", set_up_tailscale,
+        (fixture) => follows_the_state_of_the_service (), tear_down_tailscale));
+    tailscale_suite.add (new TestCase ("managed", set_up_tailscale,
+        (fixture) => a_managed_account_cannot_change_it (), tear_down_tailscale));
+    TestSuite.get_root ().add_suite ((owned) tailscale_suite);
     // First, while no other proxy page is alive and watching the same settings
-    Test.add_func ("/proxy/all-protocols", one_proxy_for_every_protocol);
-    Test.add_func ("/proxy/mode", proxy_mode_shows_and_switches);
-    Test.add_func ("/proxy/exceptions", proxy_exceptions_are_added_and_removed);
+    var proxy_suite = new TestSuite ("proxy");
+    proxy_suite.add (new TestCase ("all-protocols", reset_proxy,
+        (fixture) => one_proxy_for_every_protocol (), reset_proxy));
+    proxy_suite.add (new TestCase ("mode", reset_proxy, (fixture) => proxy_mode_shows_and_switches (), reset_proxy));
+    proxy_suite.add (new TestCase ("exceptions", reset_proxy,
+        (fixture) => proxy_exceptions_are_added_and_removed (), reset_proxy));
+    TestSuite.get_root ().add_suite ((owned) proxy_suite);
     Test.add_func ("/utils/hotspot", hotspots_are_recognised);
     Test.add_func ("/utils/names", devices_are_described);
     var result = Test.run ();
