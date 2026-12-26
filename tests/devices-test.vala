@@ -975,6 +975,76 @@ private static void turning_networking_off_disables_the_list () {
     wait_for (() => list.sensitive && list.get_selected_row () != null, "the list to come back");
 }
 
+// A widget held weakly, to tell whether it was freed
+private class Watched {
+    public WeakRef held;
+    public string name;
+
+    public Watched (Object object) {
+        held = WeakRef (object);
+        name = object.get_type ().name ();
+    }
+}
+
+// A view nobody holds any more is freed with its pages, which is what disconnects them from NetworkManager
+private static void a_destroyed_view_stops_listening () {
+    // It opens its first adapter while it is still outside any window, which GTK reports as a critical
+    Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR);
+    var another = new Network.MainView ();
+    Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR | LogLevelFlags.LEVEL_CRITICAL);
+
+    var holder = new Gtk.Window () { child = another };
+    holder.present ();
+
+    // Connected to a network, the Wi-Fi page has a row and a dialog of its own for it
+    var active = fake.add_active (cafe_profile, "Home", "0c0c0c0c-0000-4000-8000-000000000003",
+                                  "802-11-wireless", 2, { wireless });
+    fake.set_property_of (wireless, FakeNetworkManager.NM + ".Device.Wireless", "ActiveAccessPoint",
+                          FakeNetworkManager.path (home_ap));
+    fake.set_state (wireless, ACTIVATED);
+    wait_for (() => find_button (another, "Disconnect") != null, "the connected row");
+
+    var watched = new GenericArray<Watched> ();
+    watched.add (new Watched (another));
+    var items = all (another, typeof (Network.Widgets.DeviceItem));
+    for (int i = 0; i < items.length; i++) {
+        watched.add (new Watched (((Network.Widgets.DeviceItem) items[i]).page));
+    }
+
+    foreach (unowned var type in new Type[] { typeof (Network.Widgets.InfoBox), typeof (Network.VPNMenuItem),
+                                              typeof (Network.WifiMenuItem) }) {
+        var widgets = all (another, type);
+        for (int i = 0; i < widgets.length; i++) {
+            watched.add (new Watched (widgets[i]));
+        }
+    }
+
+    items = null;
+    another = null;
+    holder.destroy ();
+    holder = null;
+
+    // A scan for networks which is under way holds its page for a few seconds
+    var deadline = get_monotonic_time () + 10 * TimeSpan.SECOND;
+    var left = "";
+    do {
+        MainContext.default ().iteration (false);
+        left = "";
+        for (uint i = 0; i < watched.length; i++) {
+            if (watched[i].held.get () != null) {
+                left += watched[i].name + " ";
+            }
+        }
+    } while (left != "" && get_monotonic_time () < deadline);
+
+    assert_cmpstr (left, EQ, "");
+
+    fake.set_property_of (wireless, FakeNetworkManager.NM + ".Device.Wireless", "ActiveAccessPoint",
+                          FakeNetworkManager.path ("/"));
+    fake.remove_active (active, { wireless });
+    fake.set_state (wireless, DISCONNECTED);
+}
+
 public static int main (string[] args) {
     try {
         home = DirUtils.make_tmp ("network-devices-XXXXXX");
@@ -1078,6 +1148,7 @@ public static int main (string[] args) {
     Test.add_func ("/panel/vpn/add", adding_a_vpn_opens_the_editor);
     Test.add_func ("/panel/vpn/forget", a_forgotten_vpn_can_be_brought_back);
     Test.add_func ("/panel/sidebar/networking", turning_networking_off_disables_the_list);
+    Test.add_func ("/panel/leaks/destroyed", a_destroyed_view_stops_listening);
     var result = Test.run ();
     // libnm is still connected: losing the bus under it must neither end the program nor count as a failure
     Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR);

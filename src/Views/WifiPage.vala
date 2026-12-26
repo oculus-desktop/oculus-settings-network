@@ -12,6 +12,7 @@ public class Network.WifiInterface : Network.Widgets.Page {
     private Gtk.ListBox wifi_list;
 
     private WifiMenuItem? active_wifi_item { get; set; }
+    private Granite.MessageDialog? settings_dialog;
     private Gtk.Stack placeholder;
 
     private bool locked;
@@ -365,7 +366,9 @@ public class Network.WifiInterface : Network.Widgets.Page {
 
             connected_frame.child = connected_listbox;
 
-            var settings_dialog = new Granite.MessageDialog.with_image_from_icon_name (
+            // The one before still holds the details of the connection
+            drop_settings_dialog ();
+            settings_dialog = new Granite.MessageDialog.with_image_from_icon_name (
                 top_item.ssid_label.label,
                 top_item.status_label.label,
                 top_item.img_strength.icon_name,
@@ -382,14 +385,30 @@ public class Network.WifiInterface : Network.Widgets.Page {
             top_item.user_action.connect (wifi_activate_cb);
             top_item.settings_request.connect (settings_dialog.present);
 
-            settings_dialog.response.connect ((response) => {
-                if (response == 0) {
-                    open_advanced_settings ();
-                }
-
-                settings_dialog.hide ();
-            });
+            settings_dialog.response.connect (on_settings_response);
         }
+    }
+
+    private void on_settings_response (Gtk.Dialog dialog, int response) {
+        if (response == 0) {
+            open_advanced_settings ();
+        }
+
+        dialog.hide ();
+    }
+
+    // A window of its own, which nothing else destroys
+    private void drop_settings_dialog () {
+        if (settings_dialog != null) {
+            settings_dialog.custom_bin.remove (info_box);
+            settings_dialog.destroy ();
+            settings_dialog = null;
+        }
+    }
+
+    public override void dispose () {
+        drop_settings_dialog ();
+        base.dispose ();
     }
 
     protected override void update_status () {
@@ -661,7 +680,8 @@ public class Network.WifiInterface : Network.Widgets.Page {
         }
     }
 
-    private int sort_func (Gtk.ListBoxRow r1, Gtk.ListBoxRow r2) {
+    // Static: the list is the page's own, so a method of the page would keep it alive
+    private static int sort_func (Gtk.ListBoxRow r1, Gtk.ListBoxRow r2) {
         if (r1 == null || r2 == null) {
             return 0;
         }

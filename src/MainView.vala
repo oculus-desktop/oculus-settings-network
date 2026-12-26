@@ -22,8 +22,6 @@ public class Network.MainView : Gtk.Box {
 
     public NM.DeviceState state { private set; get; default = NM.DeviceState.PREPARE; }
 
-    private Granite.HeaderLabel devices_header;
-    private Granite.HeaderLabel virtual_header;
     private Gtk.ListBox device_list;
     private Gtk.Stack content;
     private NM.Device current_device = null;
@@ -33,9 +31,6 @@ public class Network.MainView : Gtk.Box {
 
     construct {
         network_interface = new GLib.List<Widgets.Page> ();
-
-        virtual_header = new Granite.HeaderLabel (_("Virtual"));
-        devices_header = new Granite.HeaderLabel (_("Devices"));
 
         var proxy_page = new Widgets.ProxyPage ();
         var proxy = new Widgets.DeviceItem.from_page (proxy_page) {
@@ -334,7 +329,9 @@ public class Network.MainView : Gtk.Box {
         }
     }
 
-    private int sort_func (Gtk.ListBoxRow row1, Gtk.ListBoxRow row2) {
+    // Static, as is update_headers: the list is the view's own and holds whatever these are bound to, so a method of
+    // the view would keep it alive, and connected to NetworkManager, after it is destroyed
+    private static int sort_func (Gtk.ListBoxRow row1, Gtk.ListBoxRow row2) {
         if (((Widgets.DeviceItem) row1).item_type == DEVICE) {
             return -1;
         } else if (((Widgets.DeviceItem) row1).item_type == VIRTUAL) {
@@ -344,31 +341,15 @@ public class Network.MainView : Gtk.Box {
         }
     }
 
-    private void update_headers (Gtk.ListBoxRow row, Gtk.ListBoxRow? before = null) {
+    private static void update_headers (Gtk.ListBoxRow row, Gtk.ListBoxRow? before = null) {
         unowned Widgets.DeviceItem row_item = (Widgets.DeviceItem) row;
         unowned Widgets.DeviceItem? before_item = (Widgets.DeviceItem) before;
-        if (row_item.item_type == VIRTUAL) {
-            if (before_item != null && before_item.item_type == VIRTUAL) {
-                row.set_header (null);
-                return;
-            }
-
-            if (virtual_header.get_parent () != null) {
-                virtual_header.unparent ();
-            }
-
-            row.set_header (virtual_header);
+        if (before_item != null && before_item.item_type == row_item.item_type) {
+            row.set_header (null);
+        } else if (row_item.item_type == VIRTUAL) {
+            row.set_header (new Granite.HeaderLabel (_("Virtual")));
         } else if (row_item.item_type == DEVICE) {
-            if (before_item != null && before_item.item_type == DEVICE) {
-                row.set_header (null);
-                return;
-            }
-
-            if (devices_header.get_parent () != null) {
-                devices_header.unparent ();
-            }
-
-            row.set_header (devices_header);
+            row.set_header (new Granite.HeaderLabel (_("Devices")));
         } else {
             row.set_header (null);
         }

@@ -48,7 +48,7 @@ public class Network.VPNPage : Network.Widgets.Page {
             selection_mode = BROWSE
         };
         vpn_list.set_placeholder (placeholder);
-        vpn_list.set_sort_func ((Gtk.ListBoxSortFunc) compare_rows);
+        vpn_list.set_sort_func (compare_rows);
         vpn_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
 
         var add_button_label = new Gtk.Label (_("Add Connection…"));
@@ -193,18 +193,21 @@ public class Network.VPNPage : Network.Widgets.Page {
 
     public void add_connection (NM.RemoteConnection connection) {
         var item = new VPNMenuItem (connection);
-        item.remove_request.connect (() => {
-            sel_row = item;
-            remove_vpn_toast.send_notification ();
-            timeout_id = GLib.Timeout.add (3600, () => {
-                timeout_id = 0;
-                delete_connection (item);
-                return GLib.Source.REMOVE;
-            });
-        });
+        // A method: a lambda over the item would keep the page alive with its own row
+        item.remove_request.connect (remove_later);
 
         vpn_list.append (item);
         update ();
+    }
+
+    private void remove_later (VPNMenuItem item) {
+        sel_row = item;
+        remove_vpn_toast.send_notification ();
+        timeout_id = GLib.Timeout.add (3600, () => {
+            timeout_id = 0;
+            delete_connection (item);
+            return GLib.Source.REMOVE;
+        });
     }
 
     public void remove_connection (NM.RemoteConnection connection) {
@@ -355,10 +358,10 @@ public class Network.VPNPage : Network.Widgets.Page {
         }
     }
 
-    [CCode (instance_pos = -1)]
-    private int compare_rows (VPNMenuItem row1, VPNMenuItem row2) {
-        unowned NM.SettingConnection vpn_menu_item1 = row1.connection.get_setting_connection ();
-        unowned NM.SettingConnection vpn_menu_item2 = row2.connection.get_setting_connection ();
+    // Static: the list is the page's own, so a method of the page would keep it alive
+    private static int compare_rows (Gtk.ListBoxRow row1, Gtk.ListBoxRow row2) {
+        unowned NM.SettingConnection vpn_menu_item1 = ((VPNMenuItem) row1).connection.get_setting_connection ();
+        unowned NM.SettingConnection vpn_menu_item2 = ((VPNMenuItem) row2).connection.get_setting_connection ();
 
         if (vpn_menu_item1 != null && vpn_menu_item2 != null) {
             if (vpn_menu_item1.get_timestamp () > vpn_menu_item2.get_timestamp ()) {

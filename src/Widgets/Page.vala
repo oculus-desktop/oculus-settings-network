@@ -25,6 +25,7 @@ namespace Network.Widgets {
 
         public bool connection_editor_available { get; private set; default = false; }
 
+        private Gtk.Button advanced_settings_button;
         protected InfoBox? info_box;
         protected string uuid = "";
         private bool switch_updating = false;
@@ -216,6 +217,19 @@ namespace Network.Widgets {
             } catch (Error e) {
                 warning ("%s", e.message);
             }
+        }
+
+        // With methods as handlers: a lambda over the button would keep the page alive, and connected to
+        // NetworkManager, after it is destroyed
+        protected void add_advanced_settings_button () {
+            advanced_settings_button = add_button (_("Advanced Settings…"));
+            advanced_settings_button.clicked.connect (open_advanced_settings);
+            notify["uuid"].connect (update_advanced_settings_button);
+            update_advanced_settings_button ();
+        }
+
+        private void update_advanced_settings_button () {
+            advanced_settings_button.sensitive = uuid != "";
         }
 
         protected void open_advanced_settings () {

@@ -50,13 +50,7 @@ namespace Network.Widgets {
 
             child = widgets_stack;
 
-            var settings_button = add_button (_("Advanced Settings…"));
-            settings_button.clicked.connect (open_advanced_settings);
-
-            settings_button.sensitive = uuid != "";
-            notify["uuid"].connect (() => {
-                settings_button.sensitive = uuid != "";
-            });
+            add_advanced_settings_button ();
 
             status_switch.bind_property ("active", top_revealer, "reveal-child", GLib.BindingFlags.SYNC_CREATE);
         }
